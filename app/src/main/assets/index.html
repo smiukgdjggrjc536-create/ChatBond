@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101b2d">
+<title>ChatBond</title>
+<style>
+:root{--bg:#0b1423;--panel:#111f33;--panel2:#172942;--text:#edf4ff;--muted:#91a4bd;--accent:#36d6a5;--line:#253953}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+.app{max-width:520px;margin:auto;min-height:100dvh;background:linear-gradient(180deg,#101d31,#0b1423);display:flex;flex-direction:column}
+header{padding:22px 18px 14px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(135deg,#35d6a5,#1b9dba);display:grid;place-items:center;font-size:22px;color:#05251f;font-weight:900}
+h1{font-size:21px;margin:0}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:13px;padding:10px;font-size:18px}
+.search{margin:8px 16px 15px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--muted);display:flex;gap:9px}
+.section{padding:0 18px 10px;font-weight:700;font-size:14px;display:flex;justify-content:space-between}
+.section span:last-child{color:var(--accent);font-size:12px}
+.stories{display:flex;gap:14px;overflow:auto;padding:0 16px 18px}
+.story{text-align:center;min-width:58px;font-size:11px;color:var(--muted)}
+.avatar{width:49px;height:49px;border-radius:50%;display:grid;place-items:center;font-size:21px;margin:auto auto 6px;position:relative;background:linear-gradient(145deg,#365879,#1e3451);border:2px solid #3b5676}
+.avatar.online:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--accent);right:0;bottom:0;border:2px solid var(--bg)}
+.chats{padding:0 10px 90px}
+.chat{display:flex;align-items:center;gap:12px;padding:13px 9px;border-bottom:1px solid #1b2b41;cursor:pointer}
+.chat .avatar{width:53px;height:53px;flex-shrink:0}
+.info{min-width:0;flex:1}
+.name{font-weight:650;font-size:15px}
+.preview{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.time{font-size:10px;color:var(--muted);align-self:flex-start}
+.badge{background:var(--accent);color:#06251d;border-radius:20px;padding:2px 7px;font-size:10px;margin-top:7px;display:inline-block}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);background:#101e31f2;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 5px calc(12px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:var(--muted);font-size:11px;display:grid;gap:4px;justify-items:center}
+nav button b{font-size:20px}
+nav button.active{color:var(--accent)}
+.screen{display:none;flex:1}
+.screen.active{display:flex;flex-direction:column}
+.chathead{display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid var(--line)}
+.back{background:none;border:0;color:var(--text);font-size:24px}
+.chathead .avatar{width:40px;height:40px;margin:0;font-size:17px}
+.messages{flex:1;padding:18px 14px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:82%;padding:10px 13px;border-radius:16px;background:#1a2c44;font-size:14px;line-height:1.45;align-self:flex-start;overflow-wrap:anywhere}
+.bubble.mine{align-self:flex-end;background:#087d69;border-bottom-right-radius:5px}
+.bubble small{display:block;text-align:right;color:#c1e8df;font-size:9px;margin-top:4px}
+.composer{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#101e31;border-top:1px solid var(--line)}
+.composer input{flex:1;min-width:0;background:#1a2b42;border:1px solid var(--line);border-radius:22px;padding:12px 15px;color:white;font-size:14px;outline:none}
+.send{border:0;border-radius:50%;width:45px;background:var(--accent);font-size:18px;color:#05251f}
+.profile{padding:35px 22px;text-align:center}
+.profile .avatar{width:90px;height:90px;font-size:36px;margin-bottom:14px}
+.profile p{color:var(--muted);font-size:13px}
+.pill{display:inline-block;border:1px solid var(--line);background:var(--panel);padding:10px 15px;border-radius:12px;margin:5px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+<div id="home" class="screen active">
+<header><div class="brand"><div class="logo">C</div><div><h1>ChatBond</h1><div class="sub">Stay close, chat freely</div></div></div><button class="iconbtn" onclick="toast('নোটিফিকেশন এখন ডেমো মোডে আছে')">♧</button></header>
+<div class="search">⌕ <span>নাম বা মেসেজ খুঁজুন...</span></div>
+<div class="section"><span>স্টোরিজ</span><span>সব দেখুন</span></div>
+<div class="stories" id="stories"></div>
+<div class="section"><span>সাম্প্রতিক চ্যাট</span><span id="count">৫ জন</span></div>
+<div class="chats" id="chatlist"></div>
+</div>
+<div id="conversation" class="screen">
+<div class="chathead"><button class="back" onclick="show('home')">‹</button><div class="avatar online" id="headAvatar">👩</div><div style="flex:1"><div class="name" id="headName">নাম</div><div class="sub" id="headStatus">অনলাইন</div></div><button class="iconbtn" onclick="toast('অডিও কল ডেমো')">☎</button><button class="iconbtn" onclick="toast('ভিডিও কল ডেমো')">▣</button></div>
+<div class="messages" id="messages"></div>
+<div class="composer"><input id="messageInput" placeholder="একটি মেসেজ লিখুন..." onkeydown="if(event.key==='Enter')send()"><button class="send" onclick="send()">➤</button></div>
+</div>
+<div id="profile" class="screen"><div class="profile"><div class="avatar">🙂</div><h2>আপনার প্রোফাইল</h2><p>ChatBond Demo User</p><div class="pill">✎ প্রোফাইল এডিট</div><div class="pill" onclick="toast('এটি একটি ডেমো অ্যাপ')">⚙ সেটিংস</div><p style="margin-top:30px">ChatBond Demo · Version 1.0</p></div></div>
+<nav><button class="active" id="navhome" onclick="show('home')"><b>⌂</b>চ্যাট</button><button onclick="toast('কল ফিচার ডেমো')"><b>☎</b>কল</button><button onclick="toast('কন্টাক্ট ফিচার ডেমো')"><b>♙</b>কন্টাক্ট</button><button id="navprofile" onclick="show('profile')"><b>☻</b>প্রোফাইল</button></nav>
+</div>
+<div id="toast" style="position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#eafaf5;color:#102c28;padding:10px 16px;border-radius:20px;font-size:12px;display:none;white-space:nowrap"></div>
+<script>
+const people=[
+{id:1,n:'সাদিয়া রহমান',e:'👩🏻',m:'আজকে দেখা হবে?',t:'এখন',online:true,unread:2,msg:[['হ্যালো! কেমন আছো?','10:21'],['ভালো আছি, তুমি?','10:22',1],['আজকে দেখা হবে?','10:24']]},
+{id:2,n:'আরিফ হাসান',e:'🧑🏻',m:'ছবিটা দারুণ হয়েছে 🔥',t:'১০:৩০',online:true,msg:[['কী খবর বন্ধু?','10:12'],['সব ভালো!','10:15',1],['ছবিটা দারুণ হয়েছে 🔥','10:30']]},
+{id:3,n:'নুসরাত জাহান',e:'👩🏽',m:'ধন্যবাদ ❤️',t:'গতকাল',online:false,msg:[['নোটগুলো পাঠিয়েছি','গতকাল'],['ধন্যবাদ ❤️','গতকাল',1]]},
+{id:4,n:'রায়হান কবির',e:'👨🏻',m:'ঠিক আছে, পরে কথা হবে',t:'গতকাল',online:false,msg:[['ঠিক আছে, পরে কথা হবে','গতকাল']]},
+{id:5,n:'মাহি ইসলাম',e:'👧🏻',m:'হাহা 😂😂',t:'সোম',online:true,msg:[['হাহা 😂😂','সোম']]}
+];
+let current=null;
+const $=id=>document.getElementById(id);
+function render(){
+$('stories').innerHTML=people.filter(p=>p.online).map(p=>`<div class="story"><div class="avatar online">${p.e}</div>${p.n.split(' ')[0]}</div>`).join('');
+$('chatlist').innerHTML=people.map(p=>`<div class="chat" onclick="openChat(${p.id})"><div class="avatar ${p.online?'online':''}">${p.e}</div><div class="info"><div class="name">${p.n}</div><div class="preview">${p.m}</div></div><div class="time">${p.t}${p.unread?`<div class="badge">${p.unread}</div>`:''}</div></div>`).join('');
+}
+function show(id){
+document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+$(id).classList.add('active');
+$('navhome').classList.toggle('active',id==='home');
+$('navprofile').classList.toggle('active',id==='profile');
+}
+function openChat(id){
+current=people.find(p=>p.id===id);
+current.unread=0;
+$('headAvatar').textContent=current.e;
+$('headName').textContent=current.n;
+$('headStatus').textContent=current.online?'● অনলাইন':'সর্বশেষ দেখা সম্প্রতি';
+renderMessages();
+show('conversation');
+}
+function renderMessages(){
+$('messages').innerHTML=current.msg.map(m=>`<div class="bubble ${m[2]?'mine':''}">${escapeHtml(m[0])}<small>${m[1]} ${m[2]?'✓✓':''}</small></div>`).join('');
+$('messages').scrollTop=$('messages').scrollHeight;
+}
+function send(){
+let v=$('messageInput').value.trim();
+if(!v||!current)return;
+current.msg.push([v,new Date().toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'}),1]);
+current.m=v;
+current.t='এখন';
+$('messageInput').value='';
+renderMessages();
+render();
+}
+function escapeHtml(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+let toastTimer;
+function toast(t){
+$('toast').textContent=t;
+$('toast').style.display='block';
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>$('toast').style.display='none',1800);
+}
+render();
+</script>
+</body>
+</html>
